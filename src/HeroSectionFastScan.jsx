@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, AlertTriangle, CheckCircle, Zap, Activity, RefreshCw, Eye, Bell, Server, MessageSquare, Database, Cpu, Menu, X, ChevronDown, BarChart3, ShieldCheck, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, AlertTriangle, CheckCircle, Zap, Activity, RefreshCw, Eye, Bell, Server, MessageSquare, Database, Cpu, Menu, X, ChevronDown, BarChart3, ShieldCheck, Search, Sparkles, Coins, Tag, BarChart4, AlertOctagon, HardDrive, LayoutDashboard, PieChart, TrendingUp, Wallet, ArrowUpRight, Layers, Twitter, Linkedin, Github } from 'lucide-react';
 
 // --- NAVBAR ---
 const Navbar = () => {
@@ -470,6 +470,421 @@ const AIQueryAnalysis = () => {
   );
 };
 
+// --- PLATFORM PILLARS (Engineering Reality x Financial Control) ---
+const PlatformPillars = () => {
+  return (
+    <div className="bg-[#0B0F19] py-24 relative overflow-hidden border-t border-slate-800/50">
+      {/* Background Ambience */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(30,41,59,0.2)_1px,transparent_1px),linear-gradient(to_bottom,rgba(30,41,59,0.2)_1px,transparent_1px)] bg-[size:60px_60px] pointer-events-none" />
+      <div className="absolute right-0 top-0 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
+        {/* Header */}
+        <div className="text-center mb-20 max-w-3xl mx-auto">
+          <h2 className="text-sm font-bold tracking-[0.2em] text-emerald-400 uppercase mb-4">
+            The Quper Platform
+          </h2>
+          <h3 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
+            Bridging the gap between <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
+              Engineering Reality
+            </span>{' '}
+            &{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">
+              Financial Control
+            </span>
+          </h3>
+          <p className="text-slate-400 text-lg">
+            Stop treating Cloud and Finance as separate silos. We unify Core Usage metrics with FinOps governance in one intelligent layer.
+          </p>
+        </div>
+
+        {/* 2x2 grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <PlatformPillarCard
+            title="Core Usage Pillars"
+            subtitle="The Engineering Truth"
+            desc="Granular visibility into every resource consumption point."
+            icon={<Layers />}
+            color="blue"
+            tags={[
+              { label: 'Compute', icon: <Server size={14} /> },
+              { label: 'Storage', icon: <HardDrive size={14} /> },
+              { label: 'Performance', icon: <Zap size={14} /> },
+              { label: 'Usage', icon: <LayoutDashboard size={14} /> },
+            ]}
+          />
+
+          <PlatformPillarCard
+            title="Core FinOps Pillars"
+            subtitle="The Financial Control"
+            desc="Guardrails to ensure you never overspend again."
+            icon={<Wallet />}
+            color="emerald"
+            tags={[
+              { label: 'Budget', icon: <PieChart size={14} /> },
+              { label: 'Burn Rate', icon: <TrendingUp size={14} /> },
+              { label: 'Forecast', icon: <ArrowUpRight size={14} /> },
+            ]}
+          />
+
+          <PlatformPillarCard
+            title="Value Added Intelligence"
+            subtitle="The AI Advantage"
+            desc="Automated recommendations to reduce unit costs."
+            icon={<Zap />}
+            color="amber"
+            tags={[
+              { label: 'Anomaly Detection', icon: <Activity size={14} /> },
+              { label: 'Unit Economics', icon: <TrendingUp size={14} /> },
+              { label: 'Optimization', icon: <Zap size={14} /> },
+            ]}
+          />
+
+          <PlatformPillarCard
+            title="Governance & Control"
+            subtitle="The Execution Layer"
+            desc="Enforce policies and automate chargebacks."
+            icon={<ShieldCheck />}
+            color="rose"
+            tags={[
+              { label: 'Showback', icon: <LayoutDashboard size={14} /> },
+              { label: 'Policies', icon: <ShieldCheck size={14} /> },
+              { label: 'Remediation', icon: <CheckCircle size={14} /> },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const platformPillarSubtitleClass = {
+  blue: 'text-blue-400',
+  emerald: 'text-emerald-400',
+  amber: 'text-amber-400',
+  rose: 'text-rose-400',
+};
+
+const platformPillarHoverClass = {
+  blue: 'hover:border-blue-500/50 hover:shadow-blue-900/20',
+  emerald: 'hover:border-emerald-500/50 hover:shadow-emerald-900/20',
+  amber: 'hover:border-amber-500/50 hover:shadow-amber-900/20',
+  rose: 'hover:border-rose-500/50 hover:shadow-rose-900/20',
+};
+
+const platformTagStyles = {
+  blue: 'bg-blue-500/10 text-blue-300 border-blue-500/20',
+  emerald: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+  amber: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+  rose: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
+};
+
+const platformPillarIconColor = {
+  blue: 'text-blue-400',
+  emerald: 'text-emerald-400',
+  amber: 'text-amber-400',
+  rose: 'text-rose-400',
+};
+
+// Sub-component for PlatformPillars cards (Tailwind-safe)
+const PlatformPillarCard = ({ title, subtitle, desc, icon, color, tags }) => {
+  return (
+    <motion.div
+      whileHover={{ y: -5 }}
+      className={`bg-[#0f172a] border border-slate-800 rounded-3xl p-8 transition-all duration-300 shadow-xl ${platformPillarHoverClass[color] || ''}`}
+    >
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${platformPillarSubtitleClass[color] || 'text-slate-400'}`}>{subtitle}</p>
+          <h4 className="text-2xl font-bold text-white">{title}</h4>
+        </div>
+        <div className={`p-3 rounded-xl bg-slate-800/50 border border-slate-700 ${platformPillarIconColor[color] || 'text-slate-400'}`}>
+          {React.cloneElement(icon, { className: platformPillarIconColor[color] || 'text-slate-400' })}
+        </div>
+      </div>
+
+      <p className="text-slate-400 mb-8 h-12">{desc}</p>
+
+      <div className="flex flex-wrap gap-3">
+        {tags.map((tag, i) => (
+          <div
+            key={i}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-semibold ${platformTagStyles[color] || 'bg-slate-800/50 text-slate-300 border-slate-700/50'}`}
+          >
+            {tag.icon}
+            <span>{tag.label}</span>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+// --- QUPER PILLARS (4 modules) ---
+const quperPillarsData = [
+  {
+    title: 'Spend Intelligence',
+    icon: <Coins size={28} />,
+    color: 'blue',
+    question: 'Where is the money going?',
+    metrics: ['Total Spend Trends', 'Cost Drivers', 'Forecasts'],
+    desc: 'Gain absolute clarity on daily burn rates and historical trends. Understand exactly what is driving your cloud bill changes.',
+  },
+  {
+    title: 'Usage Economics',
+    icon: <BarChart4 size={28} />,
+    color: 'emerald',
+    question: 'Are we using resources efficiently?',
+    metrics: ['Unit Cost Analysis', 'Idle Spend', 'Effective Rate'],
+    desc: 'Translate raw usage into unit economics. Identify idle clusters and map cost growth directly to business usage growth.',
+  },
+  {
+    title: 'Allocation Readiness',
+    icon: <Tag size={28} />,
+    color: 'purple',
+    question: 'Who owns this cost?',
+    metrics: ['Confidence Score', 'Unallocated Spend', 'Tag Health'],
+    desc: "Achieve 100% chargeback. Our AI assigns an 'Allocation Confidence Score' to every dollar, fixing missing tags automatically.",
+  },
+  {
+    title: 'Cost Signals',
+    icon: <AlertOctagon size={28} />,
+    color: 'rose',
+    question: 'Is there a risk right now?',
+    metrics: ['Anomaly Detection', 'Usage Mismatch', 'Spike Alerts'],
+    desc: 'Surface early warning indicators before they become budget overruns. Detect usage-cost mismatches in real-time.',
+  },
+];
+
+const quperPillarColorText = {
+  blue: 'text-blue-400',
+  emerald: 'text-emerald-400',
+  purple: 'text-purple-400',
+  rose: 'text-rose-400',
+};
+
+const quperPillarChip = {
+  blue: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
+  emerald: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+  purple: 'bg-purple-500/10 border-purple-500/20 text-purple-400',
+  rose: 'bg-rose-500/10 border-rose-500/20 text-rose-400',
+};
+
+const quperPillarHoverGlow = {
+  blue: 'bg-gradient-to-br from-blue-500/5 to-transparent',
+  emerald: 'bg-gradient-to-br from-emerald-500/5 to-transparent',
+  purple: 'bg-gradient-to-br from-purple-500/5 to-transparent',
+  rose: 'bg-gradient-to-br from-rose-500/5 to-transparent',
+};
+
+const QuperPillars = () => {
+  return (
+    <div className="bg-[#050A14] py-24 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <div className="text-center mb-20 space-y-4">
+          <h2 className="text-sm font-bold tracking-[0.2em] text-blue-400 uppercase">The Quper Framework</h2>
+          <h3 className="text-4xl md:text-5xl font-bold text-white leading-tight">
+            Complete Financial <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+              Observability & Control
+            </span>
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {quperPillarsData.map((pillar, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+              whileHover={{ y: -5 }}
+              className="group relative p-8 rounded-3xl bg-[#0B1221] border border-slate-800/60 hover:border-slate-700 transition-all overflow-hidden"
+            >
+              <div className={`absolute inset-0 ${quperPillarHoverGlow[pillar.color] || 'bg-transparent'} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+
+              <div className="relative z-10 flex flex-col h-full">
+                <div className="flex justify-between items-start mb-6">
+                  <div className={`w-14 h-14 rounded-2xl bg-[#0f172a] border border-slate-700 flex items-center justify-center ${quperPillarColorText[pillar.color] || 'text-slate-400'} group-hover:scale-110 transition-transform duration-300`}>
+                    {pillar.icon}
+                  </div>
+                  <div className={`px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wide ${quperPillarChip[pillar.color] || 'bg-slate-800/50 border-slate-700/50 text-slate-300'}`}>
+                    Module {index + 1}
+                  </div>
+                </div>
+
+                <h4 className="text-2xl font-bold text-white mb-2">{pillar.title}</h4>
+                <p className="text-sm font-medium text-slate-400 italic mb-4">"{pillar.question}"</p>
+                <p className="text-slate-400 leading-relaxed mb-8 border-b border-slate-800 pb-8">{pillar.desc}</p>
+
+                <div className="mt-auto">
+                  <p className="text-xs font-bold text-slate-500 uppercase mb-3">Key Signals</p>
+                  <div className="flex flex-wrap gap-2">
+                    {pillar.metrics.map((m, i) => (
+                      <span key={i} className="px-2.5 py-1 rounded-md bg-slate-800/50 text-slate-300 text-xs font-medium border border-slate-700/50">
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- CONNECTORS (Integrations strip) ---
+const connectors = [
+  'Databricks',
+  'Snowflake',
+  'AWS',
+  'BigQuery',
+  'Redshift',
+  'Slack',
+  'Jira',
+  'PagerDuty',
+  'MS Teams',
+  'Okta',
+];
+
+const Connectors = () => {
+  return (
+    <div className="bg-[#0B0F19] border-t border-slate-800 py-12 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
+        <div className="shrink-0 text-center md:text-left">
+          <h4 className="text-white font-bold text-lg">Seamless Integrations</h4>
+          <p className="text-slate-500 text-xs uppercase tracking-wider font-bold mt-1">Works with your stack</p>
+        </div>
+
+        <div className="flex-1 relative overflow-hidden w-full">
+          <div className="absolute top-0 left-0 w-16 h-full bg-gradient-to-r from-[#0B0F19] to-transparent z-10" />
+          <div className="absolute top-0 right-0 w-16 h-full bg-gradient-to-l from-[#0B0F19] to-transparent z-10" />
+
+          <motion.div
+            className="flex gap-12 whitespace-nowrap"
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{ ease: 'linear', duration: 25, repeat: Infinity }}
+          >
+            {[...connectors, ...connectors].map((item, i) => (
+              <div key={i} className="flex items-center gap-3 opacity-50 hover:opacity-100 transition-opacity cursor-default">
+                <div className="w-2 h-2 rounded-full bg-slate-600" />
+                <span className="text-xl font-semibold text-slate-300">{item}</span>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- FOOTER ---
+const Footer = () => {
+  return (
+    <footer className="bg-[#050A14] border-t border-slate-800 text-slate-400 font-sans">
+      {/* CTA */}
+      <div className="border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-6 py-16 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div>
+            <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">Ready to control your cloud spend?</h3>
+            <p className="text-slate-400">Join forward-thinking engineering teams today.</p>
+          </div>
+          <div className="flex gap-4">
+            <button className="px-6 py-3 rounded-lg bg-slate-800 text-white font-bold hover:bg-slate-700 transition-colors border border-slate-700">
+              Read Documentation
+            </button>
+            <button className="px-6 py-3 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20">
+              Book a Demo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Links */}
+      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="col-span-2 md:col-span-1">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-md flex items-center justify-center">
+              <Zap size={14} className="text-white fill-white" />
+            </div>
+            <span className="text-xl font-bold text-white">Quper</span>
+          </div>
+          <p className="text-sm leading-relaxed mb-6">
+            The automated FinOps engine for modern data teams. Predict, control, and optimize your cloud infrastructure.
+          </p>
+          <div className="flex gap-4">
+            <SocialIcon icon={<Twitter size={18} />} />
+            <SocialIcon icon={<Linkedin size={18} />} />
+            <SocialIcon icon={<Github size={18} />} />
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-white font-bold mb-4">Platform</h4>
+          <ul className="space-y-2 text-sm">
+            <FooterLink text="Observability" />
+            <FooterLink text="FinOps AI" />
+            <FooterLink text="Cost Governance" />
+            <FooterLink text="Integrations" />
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-white font-bold mb-4">Company</h4>
+          <ul className="space-y-2 text-sm">
+            <FooterLink text="About Us" />
+            <FooterLink text="Careers" />
+            <FooterLink text="Blog" />
+            <FooterLink text="Contact" />
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-white font-bold mb-4">Legal</h4>
+          <ul className="space-y-2 text-sm">
+            <FooterLink text="Privacy Policy" />
+            <FooterLink text="Terms of Service" />
+            <FooterLink text="Security" />
+          </ul>
+        </div>
+      </div>
+
+      {/* Copyright */}
+      <div className="max-w-7xl mx-auto px-6 py-6 border-t border-slate-800 text-xs text-center md:text-left flex flex-col md:flex-row justify-between items-center">
+        <p>© 2026 Quper Inc. All rights reserved.</p>
+        <div className="flex items-center gap-2 mt-2 md:mt-0">
+          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>All Systems Operational</span>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+const FooterLink = ({ text }) => (
+  <li>
+    <a href="#" className="hover:text-emerald-400 transition-colors">
+      {text}
+    </a>
+  </li>
+);
+
+const SocialIcon = ({ icon }) => (
+  <a
+    href="#"
+    className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all"
+  >
+    {icon}
+  </a>
+);
+
 const HeroSectionFastScan = () => {
   const [isQuperActive, setIsQuperActive] = useState(false);
   
@@ -670,14 +1085,26 @@ const HeroSectionFastScan = () => {
         </div>
       </div>
 
-      {/* TRUSTED BY (between Hero and Quper AI) */}
+      {/* 2) TRUSTED BY */}
       <TrustedBySection />
 
-      {/* QUPER AI (between Trusted By and Workflow) */}
+      {/* 3) QUPER AI */}
       <AIQueryAnalysis />
 
-      {/* WORKFLOW ARCHITECTURE (last screen) */}
+      {/* 4) PLATFORM PILLARS */}
+      <PlatformPillars />
+
+      {/* 5) QUPER PILLARS */}
+      <QuperPillars />
+
+      {/* 6) CONNECTORS */}
+      <Connectors />
+
+      {/* 7) WORKFLOW ARCHITECTURE */}
       <WorkflowArchitecture />
+
+      {/* 8) FOOTER */}
+      <Footer />
     </div>
   );
 };
