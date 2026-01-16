@@ -1,17 +1,107 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, AlertTriangle, CheckCircle, Zap, Activity, RefreshCw, Eye, Bell, Server, MessageSquare, Database, Cpu, Menu, X, ChevronDown, BarChart3, ShieldCheck, Search, Sparkles, Coins, Tag, BarChart4, AlertOctagon, HardDrive, LayoutDashboard, PieChart, TrendingUp, Wallet, ArrowUpRight, Layers, Twitter, Linkedin, Github } from 'lucide-react';
+import { ArrowRight, AlertTriangle, CheckCircle, Zap, Activity, RefreshCw, Eye, Bell, Server, MessageSquare, Database, Cpu, Menu, X, ChevronDown, BarChart3, ShieldCheck, Search, Sparkles, Coins, Tag, BarChart4, AlertOctagon, HardDrive, LayoutDashboard, PieChart, TrendingUp, Wallet, ArrowUpRight, ArrowDownRight, MoreHorizontal, Cloud, Layers, Twitter, Linkedin, Github, BookOpen, Clock } from 'lucide-react';
+// --- BLOG POSTS (CTA SCROLLER) ---
+const blogPosts = [
+  {
+    id: 1,
+    category: 'FinOps Strategy',
+    title: 'Stop Burning Money on Idle Databricks Clusters',
+    desc: "Why auto-termination isn't enough. Learn how to implement predictive scheduling for 40% savings.",
+    date: 'Oct 12, 2025',
+    readTime: '5 min read',
+    color: 'blue',
+    image: 'bg-gradient-to-br from-blue-900 to-slate-900',
+  },
+  {
+    id: 2,
+    category: 'Performance',
+    title: 'Detecting Long-Running Queries Before They Kill Your Budget',
+    desc: 'A deep dive into setting up real-time kill switches for runaway SQL queries in Snowflake.',
+    date: 'Nov 08, 2025',
+    readTime: '7 min read',
+    color: 'rose',
+    image: 'bg-gradient-to-br from-rose-900 to-slate-900',
+  },
+  {
+    id: 3,
+    category: 'Quper Case Study',
+    title: 'How a Fintech Unicorn Cut Cloud Bills by 35% with Quper',
+    desc: 'See how the engineering team at PayScale achieved 100% cost attribution in 3 weeks.',
+    date: 'Dec 15, 2025',
+    readTime: '4 min read',
+    color: 'emerald',
+    image: 'bg-gradient-to-br from-emerald-900 to-slate-900',
+  },
+  {
+    id: 4,
+    category: 'Data Engineering',
+    title: 'The Hidden Cost of Unoptimized Storage Tiers',
+    desc: 'Moving from Hot to Cold storage: When to automate the lifecycle policies.',
+    date: 'Jan 10, 2026',
+    readTime: '6 min read',
+    color: 'amber',
+    image: 'bg-gradient-to-br from-amber-900 to-slate-900',
+  },
+];
 
-// --- NAVBAR ---
+const BlogCard = ({ post }) => {
+  const colorMap = {
+    blue: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+    rose: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+    emerald: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    amber: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+  };
+
+  return (
+    <div className="w-[340px] md:w-[400px] bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden hover:border-slate-700 transition-all hover:-translate-y-2 group cursor-pointer shrink-0">
+      <div className={`h-44 md:h-48 w-full ${post.image} relative p-6 flex flex-col justify-between`}>
+        <div className={`self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border backdrop-blur-md ${colorMap[post.color]}`}>
+          {post.category}
+        </div>
+        <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0">
+          <ArrowRight size={18} />
+        </div>
+      </div>
+
+      <div className="p-6">
+        <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
+          <div className="flex items-center gap-1">
+            <Clock size={12} /> {post.date}
+          </div>
+          <div className="flex items-center gap-1">
+            <BookOpen size={12} /> {post.readTime}
+          </div>
+        </div>
+        <h3 className="text-lg md:text-xl font-bold text-white mb-2 leading-snug group-hover:text-emerald-400 transition-colors">
+          {post.title}
+        </h3>
+        <p className="text-sm text-slate-400 line-clamp-2">{post.desc}</p>
+      </div>
+    </div>
+  );
+};
+// --- FOOTER ---
+
+// --- NAVBAR (Mega Menu) ---
+const menuColorIconWrap = {
+  blue: 'bg-blue-500/10 text-blue-400 group-hover:bg-blue-500 group-hover:text-white',
+  emerald: 'bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white',
+  purple: 'bg-purple-500/10 text-purple-400 group-hover:bg-purple-500 group-hover:text-white',
+  rose: 'bg-rose-500/10 text-rose-400 group-hover:bg-rose-500 group-hover:text-white',
+  amber: 'bg-amber-500/10 text-amber-400 group-hover:bg-amber-500 group-hover:text-white',
+  cyan: 'bg-cyan-500/10 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white',
+  indigo: 'bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white',
+  red: 'bg-red-500/10 text-red-400 group-hover:bg-red-500 group-hover:text-white',
+};
+
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [platformOpen, setPlatformOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState(null); // 'finops' | 'performance' | null
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -19,69 +109,67 @@ const Navbar = () => {
   const linkClass = isScrolled
     ? 'text-slate-300 hover:text-white'
     : 'text-slate-600 hover:text-slate-900';
-
   const logoTextClass = isScrolled ? 'text-white' : 'text-slate-900';
-  const iconBtnClass = isScrolled ? 'text-white' : 'text-slate-900';
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 font-sans ${
           isScrolled
-            ? 'bg-[#0B0F19]/80 backdrop-blur-md border-b border-slate-800/50 py-4'
+            ? 'bg-[#0B0F19]/90 backdrop-blur-md border-b border-slate-800/50 py-4'
             : 'bg-transparent py-6'
         }`}
+        onMouseLeave={() => setActiveDropdown(null)}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           {/* LOGO */}
-          <div className="flex items-center gap-2 cursor-pointer">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <div className="flex items-center gap-2 cursor-pointer z-20">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-teal-400 rounded-lg flex items-center justify-center">
               <Zap className="text-white fill-white" size={18} />
             </div>
             <span className={`text-2xl font-bold tracking-tight ${logoTextClass}`}>Quper</span>
           </div>
 
           {/* DESKTOP NAV */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-8 h-full">
+            {/* FinOps */}
             <div
-              className="relative group"
-              onMouseEnter={() => setPlatformOpen(true)}
-              onMouseLeave={() => setPlatformOpen(false)}
+              className="relative h-full flex items-center"
+              onMouseEnter={() => setActiveDropdown('finops')}
             >
               <button className={`flex items-center gap-1 ${linkClass} font-medium transition-colors py-2`}>
-                Platform{' '}
+                FinOps{' '}
                 <ChevronDown
-                  size={16}
-                  className={`transition-transform duration-200 ${platformOpen ? 'rotate-180' : ''}`}
+                  size={14}
+                  className={`transition-transform duration-200 ${activeDropdown === 'finops' ? 'rotate-180' : ''}`}
                 />
               </button>
-
-              <AnimatePresence>
-                {platformOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 w-64 bg-[#0F1623] border border-slate-800 rounded-xl shadow-2xl p-2 mt-2"
-                  >
-                    <div className="space-y-1">
-                      <DropdownItem icon={<Activity />} title="Observability" desc="Deep cost tracking" />
-                      <DropdownItem icon={<BarChart3 />} title="FinOps AI" desc="Auto-detect anomalies" />
-                      <DropdownItem icon={<ShieldCheck />} title="Governance" desc="Policy & Alerts" />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
 
-            <NavLink text="Pricing" className={linkClass} />
-            <NavLink text="Blog" className={linkClass} />
-            <NavLink text="About Us" className={linkClass} />
+            {/* Performance */}
+            <div
+              className="relative h-full flex items-center"
+              onMouseEnter={() => setActiveDropdown('performance')}
+            >
+              <button className={`flex items-center gap-1 ${linkClass} font-medium transition-colors py-2`}>
+                Performance{' '}
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-200 ${activeDropdown === 'performance' ? 'rotate-180' : ''}`}
+                />
+              </button>
+            </div>
+
+            <a href="#" className={`font-medium transition-colors ${linkClass}`}>
+              Pricing
+            </a>
+            <a href="#" className={`font-medium transition-colors ${linkClass}`}>
+              Blog
+            </a>
           </div>
 
           {/* ACTIONS */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-4 z-20">
             <button className={`font-semibold transition-colors ${linkClass}`}>Sign in</button>
             <button className="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)]">
               Book a demo
@@ -89,12 +177,51 @@ const Navbar = () => {
           </div>
 
           {/* MOBILE BTN */}
-          <div className="md:hidden">
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className={iconBtnClass}>
+          <div className="md:hidden z-20">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className={isScrolled ? 'text-white' : 'text-slate-900'}
+              aria-label="Toggle menu"
+            >
               {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
           </div>
         </div>
+
+        {/* MEGA MENU */}
+        <AnimatePresence>
+          {activeDropdown && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="absolute top-full left-0 right-0 bg-[#0F1623] border-b border-slate-800 shadow-2xl pt-6 pb-8 z-10"
+              onMouseEnter={() => setActiveDropdown(activeDropdown)}
+              onMouseLeave={() => setActiveDropdown(null)}
+            >
+              <div className="max-w-7xl mx-auto px-6">
+                {activeDropdown === 'finops' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <MenuCard icon={<Coins />} color="blue" title="Spend Intelligence" desc="Track daily burn rates & forecast spend." />
+                    <MenuCard icon={<BarChart3 />} color="emerald" title="Usage Economics" desc="Measure unit cost efficiency & idle resources." />
+                    <MenuCard icon={<Tag />} color="purple" title="Allocation Readiness" desc="Fix untagged costs & attribution gaps." />
+                    <MenuCard icon={<AlertOctagon />} color="rose" title="Cost Signals" desc="Detect anomalies before budget breaches." />
+                  </div>
+                )}
+
+                {activeDropdown === 'performance' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <MenuCard icon={<Activity />} color="amber" title="Workload Intelligence" desc="Analyze query execution & wait times." />
+                    <MenuCard icon={<Cpu />} color="cyan" title="Resource Utilization" desc="Optimize compute capacity & memory pressure." />
+                    <MenuCard icon={<Database />} color="indigo" title="Data Access Patterns" desc="Identify hot tables & optimize storage tiers." />
+                    <MenuCard icon={<Zap />} color="red" title="Performance Signals" desc="Real-time alerts on degradation & spills." />
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       {/* MOBILE DRAWER */}
@@ -107,10 +234,10 @@ const Navbar = () => {
             className="fixed top-[70px] left-0 right-0 bg-[#0B0F19] border-b border-slate-800 z-40 md:hidden overflow-hidden"
           >
             <div className="p-6 space-y-6 flex flex-col">
-              <a href="#" className="text-lg font-semibold text-slate-300">Platform</a>
+              <a href="#" className="text-lg font-semibold text-slate-300">FinOps</a>
+              <a href="#" className="text-lg font-semibold text-slate-300">Performance</a>
               <a href="#" className="text-lg font-semibold text-slate-300">Pricing</a>
               <a href="#" className="text-lg font-semibold text-slate-300">Blog</a>
-              <a href="#" className="text-lg font-semibold text-slate-300">About Us</a>
               <hr className="border-slate-800" />
               <button className="text-lg font-semibold text-white">Sign in</button>
               <button className="bg-emerald-500 text-white py-3 rounded-lg font-bold">Book a demo</button>
@@ -122,23 +249,20 @@ const Navbar = () => {
   );
 };
 
-// Navbar helpers
-const NavLink = ({ text, className }) => (
-  <a href="#" className={`${className} font-medium transition-colors relative group`}>
-    {text}
-    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-500 transition-all group-hover:w-full" />
-  </a>
-);
-
-const DropdownItem = ({ icon, title, desc }) => (
-  <a href="#" className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-800/50 transition-colors group">
-    <div className="text-slate-400 group-hover:text-emerald-400 transition-colors">
+const MenuCard = ({ icon, color, title, desc }) => (
+  <a
+    href="#"
+    className="group p-4 rounded-xl hover:bg-slate-800/50 transition-all border border-transparent hover:border-slate-700/50"
+  >
+    <div
+      className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 transition-colors ${
+        menuColorIconWrap[color] || 'bg-slate-700/30 text-slate-200 group-hover:bg-slate-700 group-hover:text-white'
+      }`}
+    >
       {React.cloneElement(icon, { size: 20 })}
     </div>
-    <div>
-      <p className="text-sm font-bold text-slate-200 group-hover:text-white">{title}</p>
-      <p className="text-xs text-slate-500">{desc}</p>
-    </div>
+    <h4 className="text-white font-bold text-sm mb-1 group-hover:text-blue-400 transition-colors">{title}</h4>
+    <p className="text-slate-400 text-xs leading-relaxed">{desc}</p>
   </a>
 );
 
@@ -179,6 +303,179 @@ const TypewriterLoop = ({ text = 'Data FinOps', typeMs = 70, pauseMs = 1000 }) =
         transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
       />
     </span>
+  );
+};
+
+// --- HERO RIGHT: TRANSFORMATION STREAM ---
+const issues = [
+  {
+    id: 1,
+    problem: 'Untagged EC2 Spend',
+    pSub: '$4,200 unallocated/mo',
+    solution: 'Auto-Tagging Applied',
+    sSub: '100% Attribution Score',
+    icon: <Tag size={18} />,
+    color: 'purple',
+  },
+  {
+    id: 2,
+    problem: 'Idle Redshift Cluster',
+    pSub: '0% usage for 12h',
+    solution: 'Cluster Paused',
+    sSub: 'Saved $120/day',
+    icon: <Server size={18} />,
+    color: 'rose',
+  },
+  {
+    id: 3,
+    problem: 'Long Running Query',
+    pSub: 'Duration > 6h',
+    solution: 'Query Optimized',
+    sSub: 'Reduced to 45m',
+    icon: <Activity size={18} />,
+    color: 'amber',
+  },
+  {
+    id: 4,
+    problem: 'Forecast Breach',
+    pSub: 'Trending +40% MoM',
+    solution: 'Budget Guardrail',
+    sSub: 'Alert Sent to Slack',
+    icon: <AlertOctagon size={18} />,
+    color: 'blue',
+  },
+];
+
+const HeroTransformationStream = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % issues.length);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="relative w-full max-w-md mx-auto h-[500px] perspective-1000">
+      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:20px_20px] opacity-20" />
+
+        {/* Central Processing Zone */}
+        <div className="absolute top-1/2 left-0 right-0 h-[140px] -translate-y-1/2 z-10">
+          <div className="absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
+          <div className="absolute bottom-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
+          <div className="absolute inset-0 bg-emerald-500/5 blur-xl" />
+        </div>
+
+        <div className="relative w-full h-full flex flex-col items-center justify-center">
+          <AnimatePresence mode="popLayout">
+            {issues.map((item, index) => {
+              const offset = (index - activeIndex + issues.length) % issues.length;
+              if (offset !== 0 && offset !== 1 && offset !== issues.length - 1) return null;
+
+              const isMain = offset === 0;
+              const isEntering = offset === 1;
+
+              return (
+                <motion.div
+                  key={item.id}
+                  layout
+                  initial={{ y: 150, opacity: 0, scale: 0.8 }}
+                  animate={{
+                    y: isMain ? 0 : isEntering ? 140 : -140,
+                    opacity: isMain ? 1 : 0.4,
+                    scale: isMain ? 1 : 0.9,
+                    zIndex: isMain ? 20 : 10,
+                  }}
+                  exit={{ y: -200, opacity: 0, scale: 0.8 }}
+                  transition={{ duration: 0.8, ease: 'easeInOut' }}
+                  className="absolute w-[90%]"
+                >
+                  <StreamCard item={item} isActive={isMain} />
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const StreamCard = ({ item, isActive }) => {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-xl border shadow-lg transition-all duration-500 ${
+        isActive ? 'bg-[#0f172a] border-slate-700' : 'bg-slate-800 border-slate-800 grayscale'
+      }`}
+    >
+      {/* Problem */}
+      <div className="p-4 border-b border-slate-700/50 flex justify-between items-center bg-red-500/5 relative">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-500">
+            <AlertTriangle size={16} />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-red-400 uppercase tracking-wider">Issue Detected</p>
+            <p className="text-slate-200 font-semibold text-sm">{item.problem}</p>
+          </div>
+        </div>
+        <span className="text-xs text-red-400 font-mono bg-red-500/10 px-2 py-1 rounded">{item.pSub}</span>
+      </div>
+
+      {/* Processing */}
+      <AnimatePresence>
+        {isActive && (
+          <motion.div
+            initial={{ height: 0 }}
+            animate={{ height: 'auto' }}
+            exit={{ height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="h-1 w-full bg-slate-800 relative">
+              <motion.div
+                className="absolute left-0 top-0 bottom-0 bg-emerald-500 shadow-[0_0_10px_#10b981]"
+                initial={{ width: '0%' }}
+                animate={{ width: '100%' }}
+                transition={{ duration: 1.5, ease: 'linear', delay: 0.2 }}
+              />
+            </div>
+            <div className="bg-emerald-950/30 py-1 flex justify-center items-center gap-2">
+              <RefreshCw size={10} className="text-emerald-500 animate-spin" />
+              <span className="text-[10px] text-emerald-500 font-mono uppercase tracking-widest">
+                Quper AI Resolving...
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Solution */}
+      <motion.div className={`p-4 bg-emerald-500/5 transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-30'}`}>
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+              <CheckCircle size={16} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Resolved</p>
+              <p className="text-white font-bold text-sm">{item.solution}</p>
+            </div>
+          </div>
+          {isActive && (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 1.5, type: 'spring' }}
+              className="text-xs text-emerald-300 font-mono bg-emerald-500/20 px-2 py-1 rounded border border-emerald-500/30"
+            >
+              {item.sSub}
+            </motion.span>
+          )}
+        </div>
+      </motion.div>
+    </div>
   );
 };
 
@@ -271,6 +568,11 @@ const AIQueryAnalysis = () => {
       timers.push(setTimeout(() => setStatus('results'), 1200));
     }
 
+    if (status === 'results') {
+      // auto-advance (replaces the cursor/scan animation)
+      timers.push(setTimeout(() => setStatus('action'), 900));
+    }
+
     if (status === 'action') {
       timers.push(setTimeout(() => setStatus('success'), 900));
     }
@@ -340,7 +642,7 @@ const AIQueryAnalysis = () => {
                     {status === 'analyzing' ? (
                       <div className="flex flex-col items-center justify-center w-full gap-3 py-6">
                         <div className="w-6 h-6 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />
-                        <span className="text-sm font-medium text-slate-500">Scanning Redshift Query Logs...</span>
+                        <span className="text-sm font-medium text-slate-500">Analyzing query logs…</span>
                       </div>
                     ) : (
                       <div className="flex items-center w-full gap-4">
@@ -415,19 +717,6 @@ const AIQueryAnalysis = () => {
                         )}
                       </div>
 
-                      {status === 'results' && (
-                        <motion.div
-                          initial={{ top: '150%', left: '150%' }}
-                          animate={{ top: '50%', left: '85%' }}
-                          transition={{ duration: 1.2, delay: 0.4, ease: 'easeInOut' }}
-                          onAnimationComplete={() => setStatus('action')}
-                          className="absolute z-50 pointer-events-none drop-shadow-lg"
-                        >
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path d="M5.65376 12.3673H5.46026L5.31717 12.4976L0.500002 16.8829L0.500002 1.19177L20.0004 17.4192L22.9918 21.3673H17.4192L22.2913 17.8829L5.65376 12.3673Z" fill="black" stroke="white" strokeWidth="2"/>
-                          </svg>
-                        </motion.div>
-                      )}
                     </motion.div>
 
                     <motion.div
@@ -621,119 +910,567 @@ const PlatformPillarCard = ({ title, subtitle, desc, icon, color, tags }) => {
   );
 };
 
-// --- QUPER PILLARS (4 modules) ---
-const quperPillarsData = [
+// --- FINOPS FEATURES (Quper Framework: interactive) ---
+const finOpsFeaturesData = [
   {
+    id: 0,
     title: 'Spend Intelligence',
-    icon: <Coins size={28} />,
+    subtitle: 'Total Visibility',
+    desc: 'See exactly where every dollar goes across AWS, Snowflake, and Databricks.',
     color: 'blue',
-    question: 'Where is the money going?',
-    metrics: ['Total Spend Trends', 'Cost Drivers', 'Forecasts'],
-    desc: 'Gain absolute clarity on daily burn rates and historical trends. Understand exactly what is driving your cloud bill changes.',
+    icon: <Coins size={24} />,
   },
   {
+    id: 1,
     title: 'Usage Economics',
-    icon: <BarChart4 size={28} />,
+    subtitle: 'Unit Cost Efficiency',
+    desc: 'Map cloud spend to business metrics. Are you paying more for the same traffic?',
     color: 'emerald',
-    question: 'Are we using resources efficiently?',
-    metrics: ['Unit Cost Analysis', 'Idle Spend', 'Effective Rate'],
-    desc: 'Translate raw usage into unit economics. Identify idle clusters and map cost growth directly to business usage growth.',
+    icon: <BarChart3 size={24} />,
   },
   {
+    id: 2,
     title: 'Allocation Readiness',
-    icon: <Tag size={28} />,
+    subtitle: '100% Chargeback',
+    desc: 'Fix untagged resources automatically. Assign every cent to a team or product.',
     color: 'purple',
-    question: 'Who owns this cost?',
-    metrics: ['Confidence Score', 'Unallocated Spend', 'Tag Health'],
-    desc: "Achieve 100% chargeback. Our AI assigns an 'Allocation Confidence Score' to every dollar, fixing missing tags automatically.",
+    icon: <Tag size={24} />,
   },
   {
+    id: 3,
     title: 'Cost Signals',
-    icon: <AlertOctagon size={28} />,
+    subtitle: 'Real-time Anomalies',
+    desc: 'Catch budget spikes instantly. Get alerted before the invoice arrives.',
     color: 'rose',
-    question: 'Is there a risk right now?',
-    metrics: ['Anomaly Detection', 'Usage Mismatch', 'Spike Alerts'],
-    desc: 'Surface early warning indicators before they become budget overruns. Detect usage-cost mismatches in real-time.',
+    icon: <AlertOctagon size={24} />,
   },
 ];
 
-const quperPillarColorText = {
-  blue: 'text-blue-400',
-  emerald: 'text-emerald-400',
-  purple: 'text-purple-400',
-  rose: 'text-rose-400',
+// Tailwind-safe color maps (avoid bg-${color} etc.)
+const finOpsActiveBorder = {
+  blue: 'border-blue-500/50',
+  emerald: 'border-emerald-500/50',
+  purple: 'border-purple-500/50',
+  rose: 'border-rose-500/50',
 };
 
-const quperPillarChip = {
-  blue: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
-  emerald: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
-  purple: 'bg-purple-500/10 border-purple-500/20 text-purple-400',
-  rose: 'bg-rose-500/10 border-rose-500/20 text-rose-400',
+const finOpsIconActive = {
+  blue: 'bg-blue-500/20 text-blue-400',
+  emerald: 'bg-emerald-500/20 text-emerald-400',
+  purple: 'bg-purple-500/20 text-purple-400',
+  rose: 'bg-rose-500/20 text-rose-400',
 };
 
-const quperPillarHoverGlow = {
-  blue: 'bg-gradient-to-br from-blue-500/5 to-transparent',
-  emerald: 'bg-gradient-to-br from-emerald-500/5 to-transparent',
-  purple: 'bg-gradient-to-br from-purple-500/5 to-transparent',
-  rose: 'bg-gradient-to-br from-rose-500/5 to-transparent',
-};
+const FinOpsFeatures = () => {
+  const [activeTab, setActiveTab] = useState(0);
 
-const QuperPillars = () => {
+  // More realistic sample data (daily spend in $k)
+  const spendTrend = useMemo(
+    () => [10.8, 11.4, 10.9, 10.2, 9.8, 10.1, 9.6, 9.4, 9.1, 9.7, 9.3, 9.0],
+    []
+  );
+
+  const spendTrendMax = useMemo(() => Math.max(...spendTrend), [spendTrend]);
+  const spendTrendAvg = useMemo(
+    () => Math.round((spendTrend.reduce((a, b) => a + b, 0) / spendTrend.length) * 10) / 10,
+    [spendTrend]
+  );
+
+  // Infinite loop
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveTab((prev) => (prev + 1) % finOpsFeaturesData.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="bg-[#050A14] py-24 relative overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="bg-[#0B0F19] py-24 relative overflow-hidden">
+      {/* Background ambience */}
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="text-center mb-20 space-y-4">
-          <h2 className="text-sm font-bold tracking-[0.2em] text-blue-400 uppercase">The Quper Framework</h2>
+        {/* Header */}
+        <div className="text-center mb-20 max-w-3xl mx-auto space-y-4">
+          <h2 className="text-sm font-bold tracking-[0.2em] text-emerald-400 uppercase">
+            The Quper Framework
+          </h2>
           <h3 className="text-4xl md:text-5xl font-bold text-white leading-tight">
             Complete Financial <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
-              Observability & Control
+              Observability &amp; Control
             </span>
           </h3>
+          <p className="text-slate-400 text-lg leading-relaxed">
+            A single system to track spend, measure unit economics, fix allocation gaps, and detect anomalies — across your entire data stack.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {quperPillarsData.map((pillar, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              whileHover={{ y: -5 }}
-              className="group relative p-8 rounded-3xl bg-[#0B1221] border border-slate-800/60 hover:border-slate-700 transition-all overflow-hidden"
-            >
-              <div className={`absolute inset-0 ${quperPillarHoverGlow[pillar.color] || 'bg-transparent'} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+          {/* LEFT: Menu list */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            {finOpsFeaturesData.map((feature, index) => {
+              const isActive = activeTab === index;
+              const activeBorder = finOpsActiveBorder[feature.color] || 'border-slate-700/50';
+              const iconActive = finOpsIconActive[feature.color] || 'bg-slate-800 text-slate-300';
 
-              <div className="relative z-10 flex flex-col h-full">
-                <div className="flex justify-between items-start mb-6">
-                  <div className={`w-14 h-14 rounded-2xl bg-[#0f172a] border border-slate-700 flex items-center justify-center ${quperPillarColorText[pillar.color] || 'text-slate-400'} group-hover:scale-110 transition-transform duration-300`}>
-                    {pillar.icon}
-                  </div>
-                  <div className={`px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wide ${quperPillarChip[pillar.color] || 'bg-slate-800/50 border-slate-700/50 text-slate-300'}`}>
-                    Module {index + 1}
+              return (
+                <div
+                  key={feature.id}
+                  onClick={() => setActiveTab(index)}
+                  className={`group relative p-6 rounded-2xl cursor-pointer border transition-all duration-500 ${
+                    isActive
+                      ? `bg-[#0f172a] ${activeBorder} shadow-2xl`
+                      : 'bg-transparent border-transparent hover:bg-white/5 opacity-60 hover:opacity-100'
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`p-3 rounded-xl transition-colors ${
+                        isActive ? iconActive : 'bg-slate-800 text-slate-500'
+                      }`}
+                    >
+                      {feature.icon}
+                    </div>
+                    <div>
+                      <h4
+                        className={`text-lg font-bold mb-1 transition-colors ${
+                          isActive ? 'text-white' : 'text-slate-400'
+                        }`}
+                      >
+                        {feature.title}
+                      </h4>
+                      <p className="text-slate-400 text-sm leading-relaxed">{feature.desc}</p>
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+          </div>
 
-                <h4 className="text-2xl font-bold text-white mb-2">{pillar.title}</h4>
-                <p className="text-sm font-medium text-slate-400 italic mb-4">"{pillar.question}"</p>
-                <p className="text-slate-400 leading-relaxed mb-8 border-b border-slate-800 pb-8">{pillar.desc}</p>
-
-                <div className="mt-auto">
-                  <p className="text-xs font-bold text-slate-500 uppercase mb-3">Key Signals</p>
-                  <div className="flex flex-wrap gap-2">
-                    {pillar.metrics.map((m, i) => (
-                      <span key={i} className="px-2.5 py-1 rounded-md bg-slate-800/50 text-slate-300 text-xs font-medium border border-slate-700/50">
-                        {m}
-                      </span>
-                    ))}
-                  </div>
+          {/* RIGHT: Interactive dashboard */}
+          <div className="lg:col-span-7 h-[480px] relative perspective-1000">
+            <div className="absolute inset-0 bg-[#0F1623] rounded-3xl border border-slate-800 shadow-[0_0_50px_-10px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col">
+              {/* Fake browser header */}
+              <div className="h-12 bg-slate-900 border-b border-slate-800 flex items-center px-4 justify-between">
+                <div className="flex gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-500/20 border border-red-500/50" />
+                  <div className="w-3 h-3 rounded-full bg-amber-500/20 border border-amber-500/50" />
+                  <div className="w-3 h-3 rounded-full bg-emerald-500/20 border border-emerald-500/50" />
+                </div>
+                <div className="text-[10px] text-slate-500 font-mono flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> dashboard.quper.io
                 </div>
               </div>
-            </motion.div>
-          ))}
+
+              {/* Dynamic content */}
+              <div className="flex-1 relative p-8">
+                <AnimatePresence mode="wait">
+                  {/* 1) Spend Intelligence */}
+                  {activeTab === 0 && (
+                    <motion.div
+                      key="spend"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 1.05 }}
+                      transition={{ duration: 0.4 }}
+                      className="h-full flex flex-col"
+                    >
+                      {/* KPI Row */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div className="bg-slate-900 border border-slate-700/50 p-4 rounded-xl">
+                          <div className="flex justify-between items-start mb-2">
+                            <Cloud size={16} className="text-slate-400" />
+                            <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">-8% WoW</span>
+                          </div>
+                          <p className="text-slate-400 text-xs uppercase">Total Cloud Spend (7d)</p>
+                          <p className="text-2xl font-bold text-white mt-1">$128,940</p>
+                          <p className="text-[11px] text-slate-500 mt-1">Prev 7d: $140,270</p>
+                        </div>
+
+                        <div className="bg-slate-900 border border-slate-700/50 p-4 rounded-xl">
+                          <div className="flex justify-between items-start mb-2">
+                            <ArrowDownRight size={16} className="text-emerald-400" />
+                            <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">On Track</span>
+                          </div>
+                          <p className="text-slate-400 text-xs uppercase">Monthly Forecast</p>
+                          <p className="text-2xl font-bold text-white mt-1">$512,300</p>
+                          <p className="text-[11px] text-slate-500 mt-1">Budget: $540,000</p>
+                        </div>
+
+                        <div className="bg-slate-900 border border-slate-700/50 p-4 rounded-xl">
+                          <div className="flex justify-between items-start mb-2">
+                            <BarChart3 size={16} className="text-slate-400" />
+                            <span className="text-xs text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">+14% MoM</span>
+                          </div>
+                          <p className="text-slate-400 text-xs uppercase">Top Driver</p>
+                          <p className="text-2xl font-bold text-white mt-1">Compute</p>
+                          <p className="text-[11px] text-slate-500 mt-1">EC2 + Warehouse scaling</p>
+                        </div>
+                      </div>
+
+                      {/* Spend Trend + Breakdown */}
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+                        {/* Trend */}
+                        <div className="lg:col-span-7 bg-slate-900/50 rounded-xl border border-slate-800 p-6 flex flex-col">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <p className="text-white font-bold">Spend Trend</p>
+                              <p className="text-slate-500 text-xs">Daily spend (last 12 days)</p>
+                            </div>
+                            <div className="text-xs text-slate-400 font-mono">Updated 2m ago</div>
+                          </div>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="text-[11px] text-slate-500">
+                              Avg: <span className="text-slate-300 font-semibold">${spendTrendAvg}k/day</span>
+                            </div>
+                            <div className="text-[11px] text-slate-500 font-mono">Range: ${spendTrend[spendTrend.length - 1]}k → ${spendTrendMax}k</div>
+                          </div>
+
+                          <div className="relative flex-1 min-h-[240px] mt-2">
+                            {/* Grid lines */}
+                            <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                              {[1, 2, 3, 4].map((k) => (
+                                <div key={k} className="w-full border-t border-slate-800/70 border-dashed" />
+                              ))}
+                            </div>
+
+                            {/* Bars */}
+                            <div className="relative h-full flex items-end gap-3">
+                              {spendTrend.map((v, i) => {
+                                const pct = Math.max(6, Math.round((v / spendTrendMax) * 100));
+                                return (
+                                  <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+                                    <div className="w-full h-full rounded-xl bg-slate-800/40 overflow-hidden flex items-end relative">
+                                      <motion.div
+                                        initial={{ height: 0 }}
+                                        animate={{ height: `${pct}%` }}
+                                        transition={{ delay: i * 0.03, duration: 0.45 }}
+                                        className="w-full bg-blue-500/80 group-hover:bg-blue-400 transition-colors"
+                                      />
+
+                                      {/* Tooltip */}
+                                      <div className="absolute -top-9 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div className="text-[10px] text-white bg-slate-900 px-2 py-1 rounded border border-slate-700 shadow">
+                                          ${v.toFixed(1)}k
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div className="text-[10px] text-slate-600">D{i + 1}</div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Baseline */}
+                            <div className="absolute bottom-0 left-0 right-0 h-px bg-slate-800/80" />
+                          </div>
+                        </div>
+
+                        {/* Breakdown */}
+                        <div className="lg:col-span-5 bg-slate-900/50 rounded-xl border border-slate-800 p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <p className="text-white font-bold">Top Cost Drivers</p>
+                              <p className="text-slate-500 text-xs">Last 7d by service</p>
+                            </div>
+                            <MoreHorizontal size={16} className="text-slate-500" />
+                          </div>
+
+                          <div className="space-y-3">
+                            {[
+                              { name: 'AWS EC2', cost: '$46,210', delta: '+9%' },
+                              { name: 'Snowflake Warehouse', cost: '$31,540', delta: '+4%' },
+                              { name: 'Databricks DBUs', cost: '$24,880', delta: '-6%' },
+                              { name: 'S3 + Storage', cost: '$13,760', delta: '+2%' },
+                            ].map((row, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-slate-800">
+                                <div className="flex flex-col">
+                                  <span className="text-sm font-semibold text-slate-200">{row.name}</span>
+                                  <span className="text-[11px] text-slate-500">Allocation confidence: {idx === 0 ? '92%' : idx === 1 ? '88%' : idx === 2 ? '85%' : '79%'}</span>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-sm font-bold text-white">{row.cost}</div>
+                                  <div className={`text-[11px] ${row.delta.startsWith('-') ? 'text-emerald-400' : 'text-rose-400'}`}>{row.delta}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* 2) Usage Economics */}
+                  {activeTab === 1 && (
+                    <motion.div
+                      key="usage"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.4 }}
+                      className="h-full flex flex-col"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                        <div>
+                          <h4 className="text-white font-bold text-lg">Unit Economics</h4>
+                          <p className="text-slate-400 text-xs">Cost per 1k queries vs throughput</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800">
+                            <p className="text-[10px] text-slate-500 uppercase">Cost / 1k Queries</p>
+                            <p className="text-lg font-bold text-emerald-400">$3.84</p>
+                          </div>
+                          <div className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800">
+                            <p className="text-[10px] text-slate-500 uppercase">Throughput</p>
+                            <p className="text-lg font-bold text-blue-400">28.6k/hr</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div className="lg:col-span-8 bg-slate-900/50 rounded-xl border border-slate-800 p-6 relative overflow-hidden">
+                          <div className="flex items-center justify-between mb-4">
+                            <p className="text-white font-bold">Efficiency Trend</p>
+                            <span className="text-xs text-slate-400 font-mono">p95 runtime: 1.8s</span>
+                          </div>
+
+                          {/* Grid lines */}
+                          <div className="absolute inset-6 flex flex-col justify-between pointer-events-none">
+                            {[1, 2, 3, 4].map((i) => (
+                              <div key={i} className="w-full border-t border-slate-800 border-dashed" />
+                            ))}
+                          </div>
+
+                          <svg className="w-full h-full" viewBox="0 0 500 220" preserveAspectRatio="none">
+                            {/* Cost line (down) */}
+                            <motion.path
+                              d="M0,70 C120,30 210,110 320,140 C390,160 440,150 500,165"
+                              fill="none"
+                              stroke="#10b981"
+                              strokeWidth="3"
+                              initial={{ pathLength: 0 }}
+                              animate={{ pathLength: 1 }}
+                              transition={{ duration: 1.6, ease: 'easeInOut' }}
+                            />
+                            {/* Throughput (up) */}
+                            <motion.path
+                              d="M0,170 C140,160 220,120 320,90 C400,70 450,55 500,45"
+                              fill="none"
+                              stroke="#3b82f6"
+                              strokeWidth="3"
+                              strokeDasharray="6,6"
+                              initial={{ pathLength: 0 }}
+                              animate={{ pathLength: 1 }}
+                              transition={{ duration: 1.6, ease: 'easeInOut' }}
+                            />
+                          </svg>
+
+                          <div className="absolute top-6 right-6 text-xs text-blue-400 font-bold bg-slate-900 px-2 py-1 rounded border border-blue-500/30">
+                            Throughput ↑
+                          </div>
+                          <div className="absolute bottom-6 right-6 text-xs text-emerald-400 font-bold bg-slate-900 px-2 py-1 rounded border border-emerald-500/30">
+                            Unit Cost ↓
+                          </div>
+                        </div>
+
+                        <div className="lg:col-span-4 bg-slate-900/50 rounded-xl border border-slate-800 p-6">
+                          <p className="text-white font-bold mb-3">Breakdown</p>
+                          <div className="space-y-3">
+                            {[
+                              { k: 'Snowflake Credits', v: '9,840', note: '+3% WoW' },
+                              { k: 'Databricks DBUs', v: '6,210', note: '-5% WoW' },
+                              { k: 'Redshift CPU hrs', v: '1,980', note: '+2% WoW' },
+                              { k: 'Cache Hit Rate', v: '86%', note: '+4 pts' },
+                            ].map((r, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-slate-800">
+                                <div className="text-sm text-slate-200 font-semibold">{r.k}</div>
+                                <div className="text-right">
+                                  <div className="text-sm font-bold text-white">{r.v}</div>
+                                  <div className="text-[11px] text-slate-500">{r.note}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* 3) Allocation Readiness */}
+                  {activeTab === 2 && (
+                    <motion.div
+                      key="allocation"
+                      initial={{ opacity: 0, rotateY: 90 }}
+                      animate={{ opacity: 1, rotateY: 0 }}
+                      exit={{ opacity: 0, rotateY: -90 }}
+                      transition={{ duration: 0.5 }}
+                      className="h-full flex flex-col"
+                    >
+                      <div className="flex items-center justify-between mb-6">
+                        <div>
+                          <h4 className="text-white font-bold text-lg">Allocation Readiness</h4>
+                          <p className="text-slate-400 text-xs">Tag coverage + confidence score</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-purple-400">91%</p>
+                          <p className="text-slate-500 text-xs uppercase">Confidence</p>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div className="lg:col-span-5 bg-slate-900/50 rounded-xl border border-slate-800 p-6 flex items-center justify-center">
+                          <div className="relative w-44 h-44">
+                            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                              <circle cx="50" cy="50" r="40" stroke="#1e293b" strokeWidth="10" fill="none" />
+                              <motion.circle
+                                cx="50" cy="50" r="40"
+                                stroke="#a855f7" strokeWidth="10" fill="none"
+                                strokeDasharray="251.2" strokeDashoffset="251.2"
+                                animate={{ strokeDashoffset: 23 }}
+                                transition={{ duration: 1.3, ease: 'easeOut' }}
+                              />
+                            </svg>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center">
+                              <span className="text-3xl font-bold text-white">94%</span>
+                              <span className="text-[10px] uppercase text-slate-400">Tagged Spend</span>
+                              <span className="text-[11px] text-slate-500 mt-1">Unallocated: $7,420</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="lg:col-span-7 bg-slate-900/50 rounded-xl border border-slate-800 p-6">
+                          <div className="flex items-center justify-between mb-3">
+                            <p className="text-white font-bold">Missing / Bad Tags</p>
+                            <span className="text-xs text-slate-500 font-mono">Key: owner, cost_center</span>
+                          </div>
+
+                          <div className="space-y-3">
+                            {[
+                              { res: 'aws:ec2:i-0f9a…23b', team: 'platform', gap: 'missing cost_center', est: '$1,120/mo' },
+                              { res: 'snowflake:wh:ETL_LARGE', team: 'data-eng', gap: 'owner mismatch', est: '$2,430/mo' },
+                              { res: 'databricks:job:ingest_42', team: 'analytics', gap: 'missing owner', est: '$980/mo' },
+                              { res: 'aws:rds:orders-prod', team: 'payments', gap: 'missing env tag', est: '$760/mo' },
+                            ].map((r, i) => (
+                              <motion.div
+                                key={i}
+                                initial={{ x: 16, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{ delay: i * 0.08 }}
+                                className="flex items-center justify-between p-3 bg-slate-900 border border-slate-800 rounded-lg"
+                              >
+                                <div className="flex flex-col">
+                                  <span className="text-xs text-slate-300 font-mono">{r.res}</span>
+                                  <span className="text-[11px] text-slate-500">Team: <span className="text-slate-300 font-semibold">{r.team}</span> · {r.gap}</span>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                  <span className="text-[11px] text-slate-400">{r.est}</span>
+                                  <button className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-1 rounded hover:bg-purple-500 hover:text-white transition-colors">
+                                    Auto-Fix
+                                  </button>
+                                </div>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* 4) Cost Signals */}
+                  {activeTab === 3 && (
+                    <motion.div
+                      key="signals"
+                      initial={{ opacity: 0, scale: 1.1 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.4 }}
+                      className="h-full flex flex-col"
+                    >
+                      <div className="bg-rose-500/10 border border-rose-500/30 p-4 rounded-xl flex items-center justify-between gap-4 mb-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-2 bg-rose-500/20 rounded-full text-rose-500 animate-pulse">
+                            <AlertOctagon size={24} />
+                          </div>
+                          <div>
+                            <h4 className="text-rose-400 font-bold">Critical Anomaly Detected</h4>
+                            <p className="text-rose-300/70 text-xs">Compute spend spiked above baseline in the last 90 minutes.</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-xs text-slate-400 font-mono">Incident: CS-1842</p>
+                          <p className="text-[11px] text-slate-500">Detected 7m ago</p>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        {/* Spike chart */}
+                        <div className="lg:col-span-7 bg-slate-900/50 rounded-xl border border-slate-800 p-6 relative">
+                          <div className="flex items-center justify-between mb-4">
+                            <p className="text-white font-bold">Spend Spike Timeline</p>
+                            <span className="text-xs text-slate-500">baseline: $220/hr · current: $510/hr</span>
+                          </div>
+
+                          <div className="h-[220px] flex items-end gap-1 relative">
+                            {[20, 22, 21, 23, 22, 24, 23, 25, 52, 68, 84, 70].map((h, i) => (
+                              <motion.div
+                                key={i}
+                                initial={{ height: '18%' }}
+                                animate={{ height: `${h}%` }}
+                                transition={{ delay: i * 0.04, type: 'spring' }}
+                                className={`flex-1 rounded-t-sm ${h > 45 ? 'bg-rose-500 shadow-[0_0_15px_#f43f5e]' : 'bg-slate-700'}`}
+                              />
+                            ))}
+
+                            <div className="absolute top-[35%] left-0 right-0 border-t border-dashed border-slate-500 opacity-50">
+                              <span className="absolute -top-5 right-0 text-[10px] text-slate-500">Budget Guardrail</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Details */}
+                        <div className="lg:col-span-5 bg-slate-900/50 rounded-xl border border-slate-800 p-6">
+                          <p className="text-white font-bold mb-3">What Changed</p>
+                          <div className="space-y-3">
+                            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                              <p className="text-xs text-slate-400 uppercase">Suspected Root Cause</p>
+                              <p className="text-sm text-slate-200 font-semibold mt-1">Autoscaling increased warehouse size (XL → 3XL)</p>
+                              <p className="text-[11px] text-slate-500 mt-1">Triggered by ETL backfill + concurrency surge</p>
+                            </div>
+
+                            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                              <p className="text-xs text-slate-400 uppercase">Impacted Resources</p>
+                              <div className="mt-2 space-y-2">
+                                {[
+                                  { r: 'snowflake:wh:ETL_3XL', c: '$180/hr' },
+                                  { r: 'aws:ec2:c6i.8xlarge', c: '$96/hr' },
+                                  { r: 'databricks:job:backfill_2026_01', c: '$72/hr' },
+                                ].map((x, idx) => (
+                                  <div key={idx} className="flex items-center justify-between text-xs">
+                                    <span className="text-slate-300 font-mono">{x.r}</span>
+                                    <span className="text-rose-300 font-semibold">{x.c}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                              <p className="text-xs text-slate-400 uppercase">Recommended Action</p>
+                              <p className="text-sm text-slate-200 font-semibold mt-1">Clamp warehouse max size to XL and reroute backfill to off-peak</p>
+                              <div className="mt-3 flex items-center gap-2">
+                                <button className="text-[10px] bg-slate-800 text-white px-3 py-1.5 rounded hover:bg-slate-700 transition-colors">Create Jira</button>
+                                <button className="text-[10px] bg-rose-500/20 text-rose-300 px-3 py-1.5 rounded hover:bg-rose-500 hover:text-white transition-colors">Notify Slack</button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -749,7 +1486,6 @@ const connectors = [
   'Redshift',
   'Slack',
   'Jira',
-  'PagerDuty',
   'MS Teams',
   'Okta',
 ];
@@ -787,39 +1523,109 @@ const Connectors = () => {
 
 // --- FOOTER ---
 const Footer = () => {
+  const year = new Date().getFullYear();
+
   return (
     <footer className="bg-[#050A14] border-t border-slate-800 text-slate-400 font-sans">
-      {/* CTA */}
+      {/* Top CTA */}
       <div className="border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-6 py-16 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div>
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">Ready to control your cloud spend?</h3>
-            <p className="text-slate-400">Join forward-thinking engineering teams today.</p>
+        <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Left */}
+          <div className="lg:col-span-7">
+            <h3 className="text-3xl md:text-4xl font-bold text-white mb-3">
+              Ready to control your cloud spend?
+            </h3>
+            <p className="text-slate-400 text-base md:text-lg max-w-2xl">
+              Join forward-thinking engineering teams today. Get visibility, unit economics, allocation confidence, and real-time anomaly alerts — in one place.
+            </p>
+
+            <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+              <button className="px-6 py-3 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20">
+                Book a Demo
+              </button>
+              <button className="px-6 py-3 rounded-lg bg-slate-800 text-white font-bold hover:bg-slate-700 transition-colors border border-slate-700">
+                Start Free Trial
+              </button>
+              <button
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="px-6 py-3 rounded-lg bg-transparent text-slate-300 font-bold hover:text-white transition-colors border border-slate-700/60 hover:border-slate-600 w-full sm:w-auto"
+              >
+                Back to top
+              </button>
+            </div>
           </div>
-          <div className="flex gap-4">
-            <button className="px-6 py-3 rounded-lg bg-slate-800 text-white font-bold hover:bg-slate-700 transition-colors border border-slate-700">
-              Read Documentation
-            </button>
-            <button className="px-6 py-3 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20">
-              Book a Demo
-            </button>
+
+          {/* Right: Newsletter */}
+          <div className="lg:col-span-5">
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 md:p-7">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <div>
+                  <p className="text-white font-bold text-lg">Get FinOps insights</p>
+                  <p className="text-slate-500 text-sm">Monthly playbooks, benchmarks, and best practices.</p>
+                </div>
+                <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono text-slate-500">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  no spam
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  type="email"
+                  placeholder="Work email"
+                  className="flex-1 px-4 py-3 rounded-lg bg-[#0B0F19] border border-slate-700 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                />
+                <button className="px-5 py-3 rounded-lg bg-white text-slate-900 font-bold hover:bg-slate-200 transition-colors">
+                  Subscribe
+                </button>
+              </div>
+
+              <p className="text-[11px] text-slate-500 mt-3">
+                By subscribing you agree to receive emails from Quper. Unsubscribe anytime.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Blog scroller label + scroller */}
+        <div className="max-w-7xl mx-auto px-6 pb-14">
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">From the blog</p>
+            <a href="#" className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors">View all →</a>
+          </div>
+
+          <div className="relative w-full overflow-hidden py-6">
+            <div className="absolute top-0 left-0 w-24 md:w-32 h-full bg-gradient-to-r from-[#050A14] to-transparent z-20 pointer-events-none" />
+            <div className="absolute top-0 right-0 w-24 md:w-32 h-full bg-gradient-to-l from-[#050A14] to-transparent z-20 pointer-events-none" />
+
+            <motion.div
+              className="flex gap-6 md:gap-8 w-max"
+              animate={{ x: ['0%', '-50%'] }}
+              transition={{ ease: 'linear', duration: 40, repeat: Infinity }}
+            >
+              {[...blogPosts, ...blogPosts].map((post, index) => (
+                <BlogCard key={`${post.id}-${index}`} post={post} />
+              ))}
+            </motion.div>
           </div>
         </div>
       </div>
 
       {/* Links */}
-      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-2 md:grid-cols-4 gap-10">
+        {/* Brand */}
         <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-md flex items-center justify-center">
-              <Zap size={14} className="text-white fill-white" />
+            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-md flex items-center justify-center">
+              <Zap size={16} className="text-white fill-white" />
             </div>
-            <span className="text-xl font-bold text-white">Quper</span>
+            <span className="text-2xl font-bold text-white">Quper</span>
           </div>
           <p className="text-sm leading-relaxed mb-6">
             The automated FinOps engine for modern data teams. Predict, control, and optimize your cloud infrastructure.
           </p>
-          <div className="flex gap-4">
+
+          <div className="flex items-center gap-4">
             <SocialIcon icon={<Twitter size={18} />} />
             <SocialIcon icon={<Linkedin size={18} />} />
             <SocialIcon icon={<Github size={18} />} />
@@ -827,19 +1633,19 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="text-white font-bold mb-4">Platform</h4>
+          <h4 className="text-white font-bold mb-4">Product</h4>
           <ul className="space-y-2 text-sm">
-            <FooterLink text="Observability" />
-            <FooterLink text="FinOps AI" />
-            <FooterLink text="Cost Governance" />
-            <FooterLink text="Integrations" />
+            <FooterLink text="Spend Intelligence" />
+            <FooterLink text="Usage Economics" />
+            <FooterLink text="Allocation Readiness" />
+            <FooterLink text="Cost Signals" />
           </ul>
         </div>
 
         <div>
           <h4 className="text-white font-bold mb-4">Company</h4>
           <ul className="space-y-2 text-sm">
-            <FooterLink text="About Us" />
+            <FooterLink text="About" />
             <FooterLink text="Careers" />
             <FooterLink text="Blog" />
             <FooterLink text="Contact" />
@@ -847,21 +1653,27 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="text-white font-bold mb-4">Legal</h4>
+          <h4 className="text-white font-bold mb-4">Resources</h4>
           <ul className="space-y-2 text-sm">
-            <FooterLink text="Privacy Policy" />
-            <FooterLink text="Terms of Service" />
+            <FooterLink text="Documentation" />
             <FooterLink text="Security" />
+            <FooterLink text="Status" />
+            <FooterLink text="Privacy" />
           </ul>
         </div>
       </div>
 
-      {/* Copyright */}
-      <div className="max-w-7xl mx-auto px-6 py-6 border-t border-slate-800 text-xs text-center md:text-left flex flex-col md:flex-row justify-between items-center">
-        <p>© 2026 Quper Inc. All rights reserved.</p>
-        <div className="flex items-center gap-2 mt-2 md:mt-0">
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>All Systems Operational</span>
+      {/* Bottom bar */}
+      <div className="max-w-7xl mx-auto px-6 py-6 border-t border-slate-800 text-xs flex flex-col md:flex-row justify-between items-center gap-3">
+        <p>© {year} Quper Inc. All rights reserved.</p>
+        <div className="flex items-center gap-4 text-slate-500">
+          <a href="#" className="hover:text-emerald-400 transition-colors">Terms</a>
+          <a href="#" className="hover:text-emerald-400 transition-colors">Privacy</a>
+          <a href="#" className="hover:text-emerald-400 transition-colors">Cookies</a>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-slate-400">All Systems Operational</span>
+          </div>
         </div>
       </div>
     </footer>
@@ -886,43 +1698,17 @@ const SocialIcon = ({ icon }) => (
 );
 
 const HeroSectionFastScan = () => {
-  const [isQuperActive, setIsQuperActive] = useState(false);
-  
-  useEffect(() => {
-    let t1, t2, loop;
-
-    const run = () => {
-      // prevent stacking timers across loops
-      if (t1) clearTimeout(t1);
-      if (t2) clearTimeout(t2);
-
-      // reset first (show red)
-      setIsQuperActive(false);
-
-      // after short delay, run fix (show optimized + scan)
-      t1 = setTimeout(() => setIsQuperActive(true), 700);
-
-      // keep optimized visible for a bit, then reset (back to red)
-      t2 = setTimeout(() => setIsQuperActive(false), 4200);
-    };
-
-    run();
-    loop = setInterval(run, 5200);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearInterval(loop);
-    };
-  }, []);
-
   return (
     <div className="w-full">
       <Navbar />
-      {/* HERO SECTION (Fast Scan) */}
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4 md:p-10 font-sans overflow-hidden">
+
+      {/* 1) HERO */}
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4 md:p-10 font-sans overflow-hidden relative">
+        {/* Background Blob */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-100 rounded-full blur-[120px] pointer-events-none -z-10" />
+
         <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* --- LEFT SIDE (Unchanged) --- */}
+          {/* LEFT */}
           <div className="space-y-8 z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -939,7 +1725,7 @@ const HeroSectionFastScan = () => {
                 </span>
               </h1>
               <p className="text-slate-500 text-lg mt-6 max-w-lg">
-                Stop guessing, start optimizing costs with automated governance.
+                Stop guessing, start optimizing. Predict, control, and automate your cloud infrastructure costs with one unified platform.
               </p>
               <div className="flex gap-4 mt-8">
                 <button className="px-6 py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-all flex items-center gap-2 shadow-lg shadow-blue-600/20">
@@ -952,136 +1738,8 @@ const HeroSectionFastScan = () => {
             </motion.div>
           </div>
 
-          {/* --- RIGHT SIDE: THE FAST SCANNER BOX --- */}
-          <div className="relative h-[450px] w-full max-w-md mx-auto">
-            {/* Main Card Container */}
-            <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
-              {/* === LAYER 1: PROBLEM (Background) === */}
-              <div className="absolute inset-0 p-8 flex flex-col justify-between bg-white z-0">
-                {/* Header */}
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-red-600 font-bold text-lg flex items-center gap-2">
-                      <AlertTriangle size={20} /> HIGH COST ALERT
-                    </h3>
-                    <p className="text-xs text-red-400 mt-1">Infrastructure drift detected</p>
-                  </div>
-                  <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                </div>
-
-                {/* Problem Content */}
-                <div className="space-y-4">
-                  <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg">
-                    <p className="font-bold text-slate-800 flex items-center gap-2">⚠️ System Showing Heavy Cost</p>
-                    <p className="text-xs text-red-500/80 pl-6 mt-1">Cloud bills exceeding forecast</p>
-                  </div>
-                  <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg">
-                    <p className="font-bold text-slate-800 flex items-center gap-2">⚠️ Unidentified Hidden Charges</p>
-                    <p className="text-xs text-red-500/80 pl-6 mt-1">Idle resources not tracked</p>
-                  </div>
-                  <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg">
-                    <p className="font-bold text-slate-800 flex items-center gap-2">⚠️ Maintenance Overload</p>
-                    <p className="text-xs text-red-500/80 pl-6 mt-1">Manual optimization failed</p>
-                  </div>
-                </div>
-
-                {/* Footer */}
-                <div className="pt-4 border-t border-slate-100">
-                  <p className="text-sm text-slate-400">
-                    Status: <span className="text-red-500 font-bold">Critical</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* === LAYER 2: SOLUTION (Foreground reveal) === */}
-              <motion.div
-                className="absolute inset-0 p-8 flex flex-col justify-between bg-[#0f172a] text-white z-10"
-                initial={{ clipPath: 'inset(0 0 100% 0)' }}
-                animate={{ clipPath: isQuperActive ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)' }}
-                transition={{ duration: 0.7, ease: 'easeInOut' }}
-              >
-                {/* Header */}
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-emerald-400 font-bold text-lg flex items-center gap-2">
-                      <CheckCircle size={20} /> QUPER OPTIMIZED
-                    </h3>
-                    <p className="text-xs text-emerald-500/70 mt-1">Infrastructure stabilized</p>
-                  </div>
-                  <div className="px-2 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded uppercase border border-emerald-500/30">
-                    Active
-                  </div>
-                </div>
-
-                {/* Solution Content */}
-                <div className="space-y-4">
-                  <div className="p-4 bg-emerald-500/10 border-l-4 border-emerald-500 rounded-r-lg">
-                    <p className="font-bold text-emerald-50 flex items-center gap-2">✅ Cost Saved Successfully</p>
-                    <p className="text-xs text-emerald-400/70 pl-6 mt-1">Resources rightsized automatically</p>
-                  </div>
-                  <div className="p-4 bg-emerald-500/10 border-l-4 border-emerald-500 rounded-r-lg">
-                    <p className="font-bold text-emerald-50 flex items-center gap-2">✅ Hidden Costs Exposed</p>
-                    <p className="text-xs text-emerald-400/70 pl-6 mt-1">100% visibility achieved</p>
-                  </div>
-                  <div className="p-4 bg-emerald-500/10 border-l-4 border-emerald-500 rounded-r-lg">
-                    <p className="font-bold text-emerald-50 flex items-center gap-2">✅ 24/7 Smart Monitoring</p>
-                    <p className="text-xs text-emerald-400/70 pl-6 mt-1">Real-time alerts active</p>
-                  </div>
-                </div>
-
-                {/* Success Footer */}
-                <div className="pt-4 border-t border-slate-700/50 flex justify-between items-center">
-                  <p className="text-sm text-emerald-400/80 flex items-center gap-2">
-                    <Activity size={14} /> Optimization Complete
-                  </p>
-                  <span className="text-emerald-500 font-mono text-xs">ERR_COUNT: 0</span>
-                </div>
-              </motion.div>
-
-              {/* === FAST SCANNER LINE === */}
-              <motion.div
-                className="absolute left-0 right-0 h-[3px] bg-emerald-400 shadow-[0_0_25px_#34d399] z-20"
-                initial={{ top: '100%', opacity: 0 }}
-                animate={
-                  isQuperActive
-                    ? { top: ['100%', '-5%'], opacity: [1, 0] }
-                    : { top: '100%', opacity: 0 }
-                }
-                transition={{ duration: 0.7, ease: 'linear' }}
-              />
-            </div>
-
-            {/* Trigger Button */}
-            <div className="absolute -bottom-6 left-0 right-0 flex justify-center z-30">
-              <button
-                onClick={() => setIsQuperActive(!isQuperActive)}
-                className={`group relative px-8 py-4 rounded-xl font-bold text-white shadow-xl transition-all transform hover:scale-105 active:scale-95 ${
-                  isQuperActive ? 'bg-slate-800' : 'bg-gradient-to-r from-indigo-600 to-blue-600'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  {isQuperActive ? (
-                    <>
-                      <RefreshCw size={20} className="text-emerald-400" />
-                      <span>Reset Simulation</span>
-                    </>
-                  ) : (
-                    <>
-                      <div className="p-1 rounded-full bg-white/20">
-                        <Zap size={20} className="fill-yellow-300 text-yellow-300" />
-                      </div>
-                      <span>Run Quper Fix</span>
-                    </>
-                  )}
-                </div>
-                <div
-                  className={`absolute inset-0 -z-10 blur-lg opacity-40 transition-colors ${
-                    isQuperActive ? 'bg-emerald-500' : 'bg-blue-600'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
+          {/* RIGHT */}
+          <HeroTransformationStream />
         </div>
       </div>
 
@@ -1094,8 +1752,8 @@ const HeroSectionFastScan = () => {
       {/* 4) PLATFORM PILLARS */}
       <PlatformPillars />
 
-      {/* 5) QUPER PILLARS */}
-      <QuperPillars />
+      {/* 5) THE QUPER FRAMEWORK (Interactive) */}
+      <FinOpsFeatures />
 
       {/* 6) CONNECTORS */}
       <Connectors />
@@ -1107,7 +1765,7 @@ const HeroSectionFastScan = () => {
       <Footer />
     </div>
   );
-};
+}
 
 // --- DATA CONTENT ---
 const steps = [
